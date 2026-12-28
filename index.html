@@ -489,8 +489,46 @@ $('tags').innerHTML = things.map(t => `<a href="${t[1]}">${t[0]}</a>`).join('');
 }
 </script>
 
-<!-- The 3D world -->
-<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+/* Every enquiry opens WhatsApp with the message already written */
+const wa = text => 'https://api.whatsapp.com/send?phone=917982803349&text=' + encodeURIComponent(text);
+const notes = {
+  sendbrand: () => `I tried the brand box and I'd like help with branding. ${$('bname').value.trim() ? `Name: ${biz()}. ` : ''}Personality: ${look.n}. Colour: ${colour[0]}.`,
+  sendsocial: () => `I'd like a social media plan for my ${trade.toLowerCase()} business.`,
+  sendleads: () => `I tried the ad calculator and I'd like help with leads. Budget: ${$('o1').textContent} a month. Cost per click: ${$('o2').textContent}. Visitors who enquire: ${$('o3').textContent}.`,
+  sendseo: () => `I'd like customers to find me on Google${$('query').value.trim() ? ` when they search "${$('query').value.trim()}"` : ''}.`};
+document.querySelectorAll('a[href="#contact"]').forEach(a => {
+  const fresh = () => { a.href = wa('Hi Shweta. ' + (notes[a.id] ? notes[a.id]() : "I'd like a free growth audit.")); };
+  a.target = '_blank'; a.rel = 'noopener'; fresh();
+  a.addEventListener('click', fresh);
+});
+
+/* Short form: builds the WhatsApp message */
+$('form').addEventListener('submit', event => {
+  event.preventDefault();
+  const val = id => $(id).value.trim();
+  const url = wa([
+    `Hi Shweta, I'm ${val('f-name')}${val('f-business') ? ' from ' + val('f-business') : ''}.`,
+    `What I need: ${val('need')}.`,
+    val('f-message')
+  ].filter(Boolean).join('\n'));
+  $('status').textContent = 'Press send in WhatsApp to finish your enquiry.';
+  if (!window.open(url, '_blank')) location.href = url;
+});
+
+/* Entrance. A link straight to a section skips it. */
+const intro = $('intro'), site = $('site');
+if (location.hash.length > 1) intro.classList.add('gone');
+else { root.classList.add('entering'); document.body.classList.add('locked'); site.inert = true; $('enter').focus({preventScroll:true}); }
+$('enter').addEventListener('click', () => {
+  intro.classList.add('leaving'); const fly = window.flyIn ? window.flyIn() : 0;
+  setTimeout(() => { root.classList.remove('entering'); document.body.classList.remove('locked'); site.inert = false; intro.classList.add('gone'); }, Math.max(400, fly));
+});
+
+/* The things in the 3D world, and where each one leads */
+window.things = [['Branding','#branding'],['Social media','#social'],['Paid ads','#leads'],['Lead generation','#leads'],['SEO','#seo'],['Websites','#seo'],['AI tools','#about'],['Results','#work']];
+$('tags').innerHTML = things.map(t => `<a href="${t[1]}">${t[0]}</a>`).join('');
+}
+</script>
 <script>
 try {
 const T = THREE, cv = document.getElementById('world'), hero = cv.parentElement, tags = [...document.querySelectorAll('#tags a')];
